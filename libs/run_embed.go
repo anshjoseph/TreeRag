@@ -33,7 +33,7 @@ func CallEmbeddingAPI(input string) (*EmbeddingResponse, error) {
 	url := "http://127.0.0.1:1234/v1/embeddings"
 
 	reqBody := EmbeddingRequest{
-		Model: "text-embedding-nomic-embed-text-v1.5@f16",
+		Model: "text-embedding-all-minilm-l6-v2-embedding",
 		Input: input,
 	}
 

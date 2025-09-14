@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document API Control Interface</title>
+    <title>Web Scraper - Document API Integration</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -13,6 +13,9 @@
             --light-gray: #f8f9fa;
             --dark-gray: #343a40;
             --border-gray: #dee2e6;
+            --success-green: #198754;
+            --warning-yellow: #ffc107;
+            --danger-red: #dc3545;
         }
 
         body {
@@ -22,7 +25,7 @@
         }
 
         .main-container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -44,7 +47,7 @@
             color: white;
             border-bottom: none;
             font-weight: 600;
-            padding: 12px 20px;
+            padding: 15px 20px;
         }
 
         .btn-dark {
@@ -59,16 +62,6 @@
             transform: translateY(-1px);
         }
 
-        .btn-outline-dark {
-            border-color: var(--primary-black);
-            color: var(--primary-black);
-        }
-
-        .btn-outline-dark:hover {
-            background: var(--primary-black);
-            border-color: var(--primary-black);
-        }
-
         .form-control, .form-select {
             border: 2px solid var(--border-gray);
             transition: border-color 0.3s ease;
@@ -77,18 +70,6 @@
         .form-control:focus, .form-select:focus {
             border-color: var(--primary-black);
             box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.1);
-        }
-
-        .response-area {
-            background: #f8f9fa;
-            border: 2px solid var(--border-gray);
-            border-radius: 8px;
-            padding: 15px;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            max-height: 300px;
-            overflow-y: auto;
-            white-space: pre-wrap;
         }
 
         .navbar {
@@ -109,10 +90,10 @@
             margin-right: 5px;
         }
 
-        .status-success { background-color: #198754; }
-        .status-error { background-color: #dc3545; }
+        .status-success { background-color: var(--success-green); }
+        .status-error { background-color: var(--danger-red); }
         .status-loading { 
-            background-color: #ffc107;
+            background-color: var(--warning-yellow);
             animation: pulse 1s infinite;
         }
 
@@ -122,65 +103,19 @@
             100% { opacity: 1; }
         }
 
-        .input-group-text {
-            background: var(--primary-black);
-            color: white;
-            border-color: var(--primary-black);
+        .text-preview {
+            background: #f8f9fa;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
         }
 
-        /* Navigation Styles */
-        .nav-pills .nav-link {
-            color: var(--primary-black);
-            border-radius: 25px;
-            margin: 0 5px;
-            padding: 10px 20px;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .nav-pills .nav-link:hover {
-            background-color: var(--light-gray);
-            transform: translateY(-2px);
-        }
-
-        .nav-pills .nav-link.active {
-            background-color: var(--primary-black);
-            color: white;
-        }
-
-        /* Page Styles */
-        .page {
-            display: none;
-            animation: fadeIn 0.3s ease-in;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .page-header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding: 20px 0;
-            border-bottom: 2px solid var(--border-gray);
-        }
-
-        .page-header h1 {
-            color: var(--primary-black);
-            font-weight: 700;
-        }
-
-        .page-header p {
-            color: var(--dark-gray);
-            margin-bottom: 0;
-        }
-
-        /* Dashboard Styles */
         .stats-card {
             background: linear-gradient(135deg, var(--primary-black) 0%, var(--secondary-black) 100%);
             color: white;
@@ -195,29 +130,133 @@
         }
 
         .stats-card .stat-number {
-            font-size: 2.5rem;
+            font-size: 2rem;
             font-weight: 700;
         }
 
         .stats-card .stat-label {
-            font-size: 1rem;
+            font-size: 0.9rem;
             opacity: 0.8;
         }
 
-        /* Document List Styles */
-        .document-item {
-            border-left: 4px solid var(--primary-black);
+        .url-item {
+            background: white;
+            border: 1px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
             transition: all 0.3s ease;
         }
 
-        .document-item:hover {
+        .url-item:hover {
+            border-color: var(--primary-black);
+            transform: translateX(5px);
+        }
+
+        .url-status {
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .status-pending { background: #e9ecef; color: #495057; }
+        .status-processing { background: #fff3cd; color: #856404; }
+        .status-success { background: #d1e7dd; color: #0f5132; }
+        .status-error { background: #f8d7da; color: #721c24; }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .log-container {
+            background: var(--primary-black);
+            color: #00ff00;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .url-input-group {
+            margin-bottom: 10px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--border-gray);
+        }
+
+        .page-header h1 {
+            color: var(--primary-black);
+            font-weight: 700;
+        }
+
+        .scraped-item {
+            border-left: 4px solid var(--primary-black);
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .scraped-item:hover {
             border-left-width: 8px;
             transform: translateX(5px);
         }
 
-        .document-meta {
-            font-size: 0.9rem;
+        .word-count {
             color: var(--dark-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Search-specific styles */
+        .search-result-item {
+            border-left: 4px solid var(--success-green);
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+            transition: all 0.3s ease;
+        }
+
+        .search-result-item:hover {
+            border-left-width: 8px;
+            transform: translateX(5px);
+        }
+
+        .ai-answer-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-left: 4px solid var(--primary-black);
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .threshold-slider {
+            margin: 15px 0;
+        }
+
+        .similarity-score {
+            background: var(--success-green);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .search-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
         }
     </style>
 </head>
@@ -226,120 +265,169 @@
     <nav class="navbar navbar-dark navbar-expand-lg">
         <div class="container-fluid">
             <span class="navbar-brand mb-0 h1">
-                <i class="fas fa-server me-2"></i>
-                Document API Controller
+                <i class="fas fa-spider me-2"></i>
+                Web Scraper & Knowledge Base
             </span>
             <div class="d-flex align-items-center">
-                <span id="connectionStatus" class="text-white-50 small me-3">
+                <span id="apiStatus" class="text-white-50 small me-3">
                     <span class="status-indicator status-success"></span>
-                    Connected to localhost:8080
+                    API Ready
                 </span>
+                <!-- Navigation Pills -->
+                <ul class="nav nav-pills ms-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#scraper" onclick="showTab('scraper')">
+                            <i class="fas fa-spider me-1"></i>Scraper
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#search" onclick="showTab('search')">
+                            <i class="fas fa-search me-1"></i>Search
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#documents" onclick="showTab('documents')">
+                            <i class="fas fa-file-alt me-1"></i>Documents
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Navigation Pills -->
-    <div class="container-fluid mt-3">
-        <div class="d-flex justify-content-center">
-            <ul class="nav nav-pills" id="mainNavigation">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#" data-page="dashboard">
-                        <i class="fas fa-chart-line me-2"></i>Dashboard
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-page="documents">
-                        <i class="fas fa-file-alt me-2"></i>Documents
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-page="create">
-                        <i class="fas fa-plus-circle me-2"></i>Create
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-page="search">
-                        <i class="fas fa-search me-2"></i>Search
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-page="ai-search">
-                        <i class="fas fa-robot me-2"></i>AI Search
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-page="logs">
-                        <i class="fas fa-terminal me-2"></i>Logs
-                    </a>
-                </li>
-            </ul>
-        </div>
-    </div>
-
     <div class="main-container">
-        <!-- Dashboard Page -->
-        <div id="dashboard" class="page active">
-            <div class="page-header">
-                <h1><i class="fas fa-chart-line me-3"></i>Dashboard</h1>
-                <p>Overview of your document management system</p>
-            </div>
-            
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-globe-americas me-3"></i>Web Content Scraper & Knowledge Base</h1>
+            <p>Extract clean text content from websites, create documents, and search through your knowledge base</p>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="scraperTab" class="tab-content">
+            <!-- Stats Row -->
             <div class="row g-4 mb-4">
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stat-number" id="totalDocs">-</div>
-                        <div class="stat-label">Total Documents</div>
+                        <div class="stat-number" id="totalScraped">0</div>
+                        <div class="stat-label">Pages Scraped</div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stat-number" id="totalSearches">0</div>
-                        <div class="stat-label">Searches Made</div>
+                        <div class="stat-number" id="totalDocs">0</div>
+                        <div class="stat-label">Documents Created</div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stat-number" id="totalQueries">0</div>
-                        <div class="stat-label">AI Queries</div>
+                        <div class="stat-number" id="totalWords">0</div>
+                        <div class="stat-label">Words Extracted</div>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="stats-card">
-                        <div class="stat-number" id="apiCalls">0</div>
-                        <div class="stat-label">API Calls</div>
+                        <div class="stat-number" id="successRate">100%</div>
+                        <div class="stat-label">Success Rate</div>
                     </div>
                 </div>
             </div>
 
+            <!-- URL Input Section -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-link me-2"></i>URL Management
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-8">
+                            <label class="form-label">Website URL</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                <input type="url" class="form-control" id="urlInput" placeholder="https://example.com">
+                                <button class="btn btn-dark" id="addUrlBtn">
+                                    <i class="fas fa-plus me-1"></i>Add
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Batch Actions</label>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-dark" id="scrapeAllBtn" disabled>
+                                    <i class="fas fa-play me-2"></i>Scrape All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- URL List -->
+                    <div id="urlList" class="mb-3">
+                        <div class="text-center text-muted">
+                            <p>Add URLs above to start scraping</p>
+                        </div>
+                    </div>
+
+                    <!-- Bulk URL Input -->
+                    <div class="collapse" id="bulkUrlInput">
+                        <hr>
+                        <h6><i class="fas fa-list me-2"></i>Bulk URL Input</h6>
+                        <textarea class="form-control mb-3" id="bulkUrls" rows="5" placeholder="Paste multiple URLs (one per line)"></textarea>
+                        <button class="btn btn-outline-dark" id="addBulkUrlsBtn">
+                            <i class="fas fa-plus-circle me-2"></i>Add All URLs
+                        </button>
+                    </div>
+                    
+                    <button class="btn btn-outline-dark" data-bs-toggle="collapse" data-bs-target="#bulkUrlInput">
+                        <i class="fas fa-list me-1"></i>Bulk Add URLs
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="card" id="progressCard" style="display: none;">
+                <div class="card-header">
+                    <i class="fas fa-tasks me-2"></i>Scraping Progress
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-dark" id="overallProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span id="progressText">Ready to start</span>
+                        <span id="progressNumbers">0/0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
             <div class="row">
-                <div class="col-md-6">
+                <!-- Scraped Content -->
+                <div class="col-md-8">
                     <div class="card">
-                        <div class="card-header">
-                            <i class="fas fa-clock me-2"></i>Recent Activity
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-file-alt me-2"></i>Scraped Content</span>
+                            <button class="btn btn-sm btn-outline-light" id="clearResults">
+                                <i class="fas fa-trash me-1"></i>Clear
+                            </button>
                         </div>
                         <div class="card-body">
-                            <div id="recentActivity">
-                                <p class="text-muted">No recent activity</p>
+                            <div id="scrapedResults">
+                                <div class="text-center text-muted">
+                                    <p>Scraped content will appear here</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-6">
+
+                <!-- Activity Log -->
+                <div class="col-md-4">
                     <div class="card">
                         <div class="card-header">
-                            <i class="fas fa-info-circle me-2"></i>Quick Actions
+                            <i class="fas fa-terminal me-2"></i>Activity Log
                         </div>
-                        <div class="card-body">
-                            <div class="d-grid gap-2">
-                                <button class="btn btn-dark" onclick="showPage('create')">
-                                    <i class="fas fa-plus me-2"></i>Create New Document
-                                </button>
-                                <button class="btn btn-outline-dark" onclick="showPage('documents')">
-                                    <i class="fas fa-list me-2"></i>View All Documents
-                                </button>
-                                <button class="btn btn-outline-dark" onclick="showPage('search')">
-                                    <i class="fas fa-search me-2"></i>Search Documents
-                                </button>
+                        <div class="card-body p-0">
+                            <div id="activityLog" class="log-container">
+                                System ready...
                             </div>
                         </div>
                     </div>
@@ -347,196 +435,101 @@
             </div>
         </div>
 
-        <!-- Documents Page -->
-        <div id="documents" class="page">
-            <div class="page-header">
-                <h1><i class="fas fa-file-alt me-3"></i>Documents</h1>
-                <p>Manage your document collection</p>
-            </div>
-
-            <div class="row mb-4">
-                <div class="col-md-8">
-                    <button id="refreshDocsBtn" class="btn btn-dark">
-                        <i class="fas fa-sync me-2"></i>Refresh Documents
+        <!-- Search Tab -->
+        <div id="searchTab" class="tab-content" style="display: none;">
+            <!-- Search Controls -->
+            <div class="search-controls">
+                <h4><i class="fas fa-search me-2"></i>Knowledge Base Search</h4>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="form-label">Search Query</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-question-circle"></i></span>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Enter your search query...">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Similarity Threshold</label>
+                        <input type="range" class="form-range" id="thresholdSlider" min="0.1" max="0.9" step="0.05" value="0.35">
+                        <div class="text-center">
+                            <small class="text-muted">Threshold: <span id="thresholdValue">0.35</span></small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-dark" id="basicSearchBtn">
+                        <i class="fas fa-search me-2"></i>Basic Search
+                    </button>
+                    <button class="btn btn-outline-dark" id="aiSearchBtn">
+                        <i class="fas fa-brain me-2"></i>AI-Enhanced Search
+                    </button>
+                    <button class="btn btn-outline-secondary" id="clearSearchBtn">
+                        <i class="fas fa-eraser me-2"></i>Clear
                     </button>
                 </div>
+            </div>
+
+            <!-- Search Results -->
+            <div class="row">
+                <!-- AI Answer (only for AI search) -->
+                <div class="col-12" id="aiAnswerSection" style="display: none;">
+                    <div class="ai-answer-card">
+                        <h5><i class="fas fa-robot me-2"></i>AI Answer</h5>
+                        <div id="aiAnswerContent">
+                            <!-- AI answer will appear here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-list-alt me-2"></i>Search Results</span>
+                            <span id="searchResultsCount" class="badge bg-light text-dark">0 results</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="searchResults">
+                                <div class="text-center text-muted">
+                                    <p>Search results will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Log -->
                 <div class="col-md-4">
-                    <div class="input-group">
-                        <span class="input-group-text">Get by ID</span>
-                        <input type="number" class="form-control" id="getDocId" placeholder="ID">
-                        <button id="getByIdBtn" class="btn btn-dark">
-                            <i class="fas fa-search me-1"></i>Get
-                        </button>
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-history me-2"></i>Search History
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="searchLog" class="log-container">
+                                Search log ready...
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </div>
 
+        <!-- Documents Tab -->
+        <div id="documentsTab" class="tab-content" style="display: none;">
             <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-list me-2"></i>Document List
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-file-alt me-2"></i>All Documents</span>
+                    <button class="btn btn-sm btn-outline-light" id="refreshDocsBtn">
+                        <i class="fas fa-sync me-1"></i>Refresh
+                    </button>
                 </div>
                 <div class="card-body">
                     <div id="documentsList">
                         <div class="text-center text-muted">
-                            <p>Click "Refresh Documents" to load documents</p>
+                            <p>Loading documents...</p>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Create Page -->
-        <div id="create" class="page">
-            <div class="page-header">
-                <h1><i class="fas fa-plus-circle me-3"></i>Create Document</h1>
-                <p>Add a new document to your collection</p>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-edit me-2"></i>Document Details
-                </div>
-                <div class="card-body">
-                    <form id="createDocForm">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Title *</label>
-                                <input type="text" class="form-control" id="createTitle" placeholder="Document title" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Author</label>
-                                <input type="text" class="form-control" id="createAuthor" placeholder="Author name">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Source</label>
-                                <input type="text" class="form-control" id="createSource" placeholder="e.g., Book, Article">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Tags</label>
-                                <input type="text" class="form-control" id="createTags" placeholder="AI,ML,DeepLearning">
-                            </div>
-                            <div class="col-12">
-                                <label class="form-label">Content *</label>
-                                <textarea class="form-control" id="createContent" rows="6" placeholder="Document content..." required></textarea>
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-dark btn-lg">
-                                    <i class="fas fa-save me-2"></i>Create Document
-                                </button>
-                                <button type="reset" class="btn btn-outline-dark btn-lg ms-2">
-                                    <i class="fas fa-undo me-2"></i>Reset
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <!-- Search Page -->
-        <div id="search" class="page">
-            <div class="page-header">
-                <h1><i class="fas fa-search me-3"></i>Search Documents</h1>
-                <p>Search through document nodes and content</p>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-search-plus me-2"></i>Node Search
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-8">
-                            <label class="form-label">Search Query</label>
-                            <input type="text" class="form-control form-control-lg" id="searchQuery" placeholder="What is Deep Learning?">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Similarity Threshold</label>
-                            <input type="number" class="form-control form-control-lg" id="searchThreshold" value="0.35" step="0.01" min="0" max="1">
-                        </div>
-                        <div class="col-12">
-                            <button id="searchBtn" class="btn btn-dark btn-lg">
-                                <i class="fas fa-search me-2"></i>Search Nodes
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mt-4">
-                <div class="card-header">
-                    <i class="fas fa-list me-2"></i>Search Results
-                </div>
-                <div class="card-body">
-                    <div id="searchResults">
-                        <div class="text-center text-muted">
-                            <p>Enter a search query above to see results</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- AI Search Page -->
-        <div id="ai-search" class="page">
-            <div class="page-header">
-                <h1><i class="fas fa-robot me-3"></i>AI-Powered Search</h1>
-                <p>Get AI-generated answers from your documents</p>
-            </div>
-
-            <div class="card">
-                <div class="card-header">
-                    <i class="fas fa-magic me-2"></i>AI Search & Answer
-                </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-8">
-                            <label class="form-label">Ask a Question</label>
-                            <input type="text" class="form-control form-control-lg" id="aiSearchQuery" placeholder="What is Deep Learning?">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Similarity Threshold</label>
-                            <input type="number" class="form-control form-control-lg" id="aiSearchThreshold" value="0.35" step="0.01" min="0" max="1">
-                        </div>
-                        <div class="col-12">
-                            <button id="aiSearchBtn" class="btn btn-dark btn-lg">
-                                <i class="fas fa-magic me-2"></i>Ask AI
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card mt-4">
-                <div class="card-header">
-                    <i class="fas fa-comment-dots me-2"></i>AI Response
-                </div>
-                <div class="card-body">
-                    <div id="aiSearchResults">
-                        <div class="text-center text-muted">
-                            <p>Ask a question above to get an AI-generated answer</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Logs Page -->
-        <div id="logs" class="page">
-            <div class="page-header">
-                <h1><i class="fas fa-terminal me-3"></i>API Logs</h1>
-                <p>View all API calls and responses</p>
-            </div>
-
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="fas fa-list me-2"></i>Request/Response Log</span>
-                    <button id="clearLogs" class="btn btn-sm btn-outline-light">
-                        <i class="fas fa-trash me-1"></i>Clear Logs
-                    </button>
-                </div>
-                <div class="card-body p-0">
-                    <div id="responseArea" class="response-area">Ready to make API calls...</div>
                 </div>
             </div>
         </div>
@@ -546,363 +539,639 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script>
         const API_BASE = 'http://localhost:8080/api/v1';
+        let urlQueue = [];
+        let allDocuments = [];
+        let searchHistory = [];
         let stats = {
-            totalSearches: 0,
-            totalQueries: 0,
-            apiCalls: 0
+            totalScraped: 0,
+            totalDocs: 0,
+            totalWords: 0,
+            successCount: 0,
+            totalAttempts: 0
         };
 
-        // Page Navigation
-        function showPage(pageId) {
-            $('.page').removeClass('active');
-            $(`#${pageId}`).addClass('active');
-            
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            $('.tab-content').hide();
             $('.nav-link').removeClass('active');
-            $(`.nav-link[data-page="${pageId}"]`).addClass('active');
+            
+            // Show selected tab
+            $(`#${tabName}Tab`).show();
+            $(`a[href="#${tabName}"]`).addClass('active');
+            
+            // Load data for specific tabs
+            if (tabName === 'documents') {
+                loadDocuments();
+            }
         }
 
-        // Navigation click handler
-        $('#mainNavigation').on('click', '.nav-link', function(e) {
-            e.preventDefault();
-            const pageId = $(this).data('page');
-            showPage(pageId);
-        });
+        // UUID Generator
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
 
-        function updateResponse(data, success = true, endpoint = '') {
-            stats.apiCalls++;
-            updateStats();
-            
+        // Clean text function
+        function cleanText(text) {
+            return text
+                .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
+                .replace(/\n\s*\n/g, '\n')  // Replace multiple newlines with single newline
+                .replace(/^\s+|\s+$/g, '')  // Trim whitespace from start and end
+                .replace(/\t/g, ' ')  // Replace tabs with spaces
+                .trim();
+        }
+
+        // Log activity
+        function logActivity(message, type = 'info') {
             const timestamp = new Date().toLocaleTimeString();
-            const status = success ? 'SUCCESS' : 'ERROR';
-            const statusClass = success ? 'text-success' : 'text-danger';
-            
-            let formattedData;
-            if (typeof data === 'object') {
-                formattedData = JSON.stringify(data, null, 2);
-            } else {
-                formattedData = data;
-            }
-            
-            const response = `[${timestamp}] ${endpoint} - ${status}\n${formattedData}\n${'='.repeat(80)}\n`;
-            $('#responseArea').prepend(response);
-            
-            // Add to recent activity
-            addRecentActivity(`${endpoint} - ${status}`, timestamp);
+            const logEntry = `[${timestamp}] ${message}\n`;
+            $('#activityLog').append(logEntry);
+            $('#activityLog').scrollTop($('#activityLog')[0].scrollHeight);
         }
 
-        function addRecentActivity(action, timestamp) {
-            const activityHtml = `
-                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
-                    <span>${action}</span>
-                    <small class="text-muted">${timestamp}</small>
-                </div>
-            `;
-            
-            const container = $('#recentActivity');
-            if (container.find('p.text-muted').length) {
-                container.empty();
-            }
-            
-            container.prepend(activityHtml);
-            
-            // Keep only last 5 activities
-            const activities = container.children();
-            if (activities.length > 5) {
-                activities.slice(5).remove();
-            }
+        // Log search activity
+        function logSearch(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}\n`;
+            $('#searchLog').append(logEntry);
+            $('#searchLog').scrollTop($('#searchLog')[0].scrollHeight);
         }
 
+        // Update statistics
         function updateStats() {
-            $('#totalSearches').text(stats.totalSearches);
-            $('#totalQueries').text(stats.totalQueries);
-            $('#apiCalls').text(stats.apiCalls);
-        }
-
-        function showLoading(button) {
-            const originalText = button.html();
-            button.data('original-text', originalText);
-            button.html('<i class="fas fa-spinner fa-spin me-2"></i>Loading...');
-            button.prop('disabled', true);
-        }
-
-        function hideLoading(button) {
-            const originalText = button.data('original-text');
-            button.html(originalText);
-            button.prop('disabled', false);
-        }
-
-        function displayDocuments(docs) {
-            const container = $('#documentsList');
+            $('#totalScraped').text(stats.totalScraped);
+            $('#totalDocs').text(stats.totalDocs);
+            $('#totalWords').text(stats.totalWords.toLocaleString());
             
-            if (!docs || docs.length === 0) {
-                container.html('<div class="text-center text-muted"><p>No documents found</p></div>');
+            const successRate = stats.totalAttempts > 0 ? 
+                Math.round((stats.successCount / stats.totalAttempts) * 100) : 100;
+            $('#successRate').text(successRate + '%');
+        }
+
+        // Add URL to queue
+        function addUrl(url) {
+            if (!url || !isValidUrl(url)) {
+                alert('Please enter a valid URL');
+                return false;
+            }
+
+            // Check if URL already exists
+            if (urlQueue.some(item => item.url === url)) {
+                alert('URL already added');
+                return false;
+            }
+
+            const urlItem = {
+                id: generateUUID(),
+                url: url,
+                status: 'pending',
+                content: null,
+                wordCount: 0,
+                error: null
+            };
+
+            urlQueue.push(urlItem);
+            renderUrlList();
+            updateScrapeButton();
+            logActivity(`Added URL: ${url}`);
+            return true;
+        }
+
+        // Validate URL
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        // Render URL list
+        function renderUrlList() {
+            const container = $('#urlList');
+            
+            if (urlQueue.length === 0) {
+                container.html('<div class="text-center text-muted"><p>Add URLs above to start scraping</p></div>');
                 return;
             }
-            
+
             let html = '';
-            docs.forEach(doc => {
-                const docId = doc.id || doc.name; // Use id if available, otherwise use name
+            urlQueue.forEach(item => {
+                const statusClass = `status-${item.status}`;
                 html += `
-                    <div class="card document-item mb-3">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start">
-                                <div class="flex-grow-1">
-                                    <h5 class="card-title">${doc.title || 'Untitled'} <small class="text-muted">(ID: ${docId})</small></h5>
-                                    <div class="document-meta mb-2">
-                                        <span class="me-3"><i class="fas fa-user me-1"></i>${doc.author || 'Unknown'}</span>
-                                        <span class="me-3"><i class="fas fa-book me-1"></i>${doc.source || 'Unknown'}</span>
-                                        <span><i class="fas fa-tags me-1"></i>${doc.tags || 'No tags'}</span>
-                                    </div>
-                                    <p class="card-text">${(doc.content || '').substring(0, 200)}${doc.content && doc.content.length > 200 ? '...' : ''}</p>
+                    <div class="url-item" data-id="${item.id}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="flex-grow-1">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="url-status ${statusClass}">${item.status.toUpperCase()}</span>
+                                    <small class="text-muted ms-2">ID: ${item.id.substring(0, 8)}...</small>
                                 </div>
-                                <div class="text-end">
-                                    <button class="btn btn-outline-danger btn-sm delete-doc" data-id="${docId}">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </div>
+                                <div class="fw-medium mb-1">${item.url}</div>
+                                ${item.wordCount > 0 ? `<small class="word-count">Words extracted: ${item.wordCount.toLocaleString()}</small>` : ''}
+                                ${item.error ? `<div class="text-danger small">Error: ${item.error}</div>` : ''}
+                            </div>
+                            <div class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-1 scrape-single" data-id="${item.id}" ${item.status === 'processing' ? 'disabled' : ''}>
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger remove-url" data-id="${item.id}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
                 `;
             });
-            
+
             container.html(html);
-            $('#totalDocs').text(docs.length);
         }
 
-        // Document deletion handler
-        $(document).on('click', '.delete-doc', function() {
-            const id = $(this).data('id');
-            if (confirm(`Are you sure you want to delete document ${id}?`)) {
-                $.ajax({
-                    url: `${API_BASE}/docs/${id}`,
-                    method: 'DELETE',
-                    success: function(response) {
-                        updateResponse(response || `Document ${id} deleted successfully`, true, `DELETE /docs/${id}`);
-                        $('#refreshDocsBtn').click(); // Refresh the list
-                    },
-                    error: function(xhr) {
-                        updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, `DELETE /docs/${id}`);
-                    }
-                });
+        // Update scrape button state
+        function updateScrapeButton() {
+            const hasUrls = urlQueue.length > 0;
+            const hasProcessing = urlQueue.some(item => item.status === 'processing');
+            $('#scrapeAllBtn').prop('disabled', !hasUrls || hasProcessing);
+        }
+
+        // Scrape single URL
+        async function scrapeUrl(urlItem) {
+            urlItem.status = 'processing';
+            renderUrlList();
+            updateScrapeButton();
+            
+            logActivity(`Starting scrape: ${urlItem.url}`);
+
+            try {
+                // Simulate web scraping (in real implementation, you'd use a CORS proxy or backend service)
+                const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(urlItem.url)}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const html = await response.text();
+                
+                // Extract text content
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                
+                // Remove script and style elements
+                const scripts = doc.querySelectorAll('script, style, nav, header, footer, aside');
+                scripts.forEach(el => el.remove());
+                
+                // Extract text content
+                const textContent = doc.body ? doc.body.innerText || doc.body.textContent : '';
+                const cleanedText = cleanText(textContent);
+                
+                if (!cleanedText || cleanedText.length < 50) {
+                    throw new Error('Insufficient content extracted');
+                }
+
+                urlItem.content = cleanedText;
+                urlItem.wordCount = cleanedText.split(/\s+/).length;
+                urlItem.status = 'success';
+                
+                stats.totalScraped++;
+                stats.totalWords += urlItem.wordCount;
+                stats.successCount++;
+                stats.totalAttempts++;
+                
+                logActivity(`Scraped ${urlItem.wordCount} words from ${urlItem.url}`);
+                
+                // Create document
+                await createDocument(urlItem);
+                
+            } catch (error) {
+                urlItem.status = 'error';
+                urlItem.error = error.message;
+                stats.totalAttempts++;
+                logActivity(`Error scraping ${urlItem.url}: ${error.message}`, 'error');
             }
-        });
-
-        // Create Document
-        $('#createDocForm').on('submit', function(e) {
-            e.preventDefault();
-            const button = $(this).find('button[type="submit"]');
-            showLoading(button);
             
-            const data = {
-                title: $('#createTitle').val(),
-                author: $('#createAuthor').val(),
-                source: $('#createSource').val(),
-                tags: $('#createTags').val(),
-                content: $('#createContent').val()
+            renderUrlList();
+            updateScrapeButton();
+            updateStats();
+            displayScrapedContent();
+        }
+
+        // Create document via API
+        async function createDocument(urlItem) {
+            const documentData = {
+                title: urlItem.id,  // Use UUID as title
+                author: 'Web Scraper',
+                source: urlItem.url,
+                tags: 'scraped,web-content,automated',
+                content: urlItem.content
             };
-            
-            $.ajax({
-                url: `${API_BASE}/docs`,
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                success: function(response) {
-                    updateResponse(response, true, 'POST /docs');
-                    $('#createDocForm')[0].reset();
-                    alert('Document created successfully!');
-                },
-                error: function(xhr) {
-                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /docs');
-                },
-                complete: function() {
-                    hideLoading(button);
-                }
-            });
-        });
 
-        // Get All Documents
-        $('#refreshDocsBtn').on('click', function() {
-            const button = $(this);
-            showLoading(button);
-            
-            $.ajax({
-                url: `${API_BASE}/docs`,
-                method: 'GET',
-                success: function(response) {
-                    updateResponse(response, true, 'GET /docs');
-                    displayDocuments(response);
-                },
-                error: function(xhr) {
-                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'GET /docs');
-                },
-                complete: function() {
-                    hideLoading(button);
-                }
-            });
-        });
+            try {
+                const response = await fetch(`${API_BASE}/docs`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(documentData)
+                });
 
-        // Get Document by ID
-        $('#getByIdBtn').on('click', function() {
-            const id = $('#getDocId').val();
-            if (!id) {
-                alert('Please enter a document ID');
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                stats.totalDocs++;
+                logActivity(`Document created with ID: ${urlItem.id}`);
+                
+            } catch (error) {
+                logActivity(`Failed to create document: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        // Display scraped content
+        function displayScrapedContent() {
+            const container = $('#scrapedResults');
+            const scrapedItems = urlQueue.filter(item => item.status === 'success');
+            
+            if (scrapedItems.length === 0) {
+                container.html('<div class="text-center text-muted"><p>Scraped content will appear here</p></div>');
                 return;
             }
-            
-            const button = $(this);
-            showLoading(button);
-            
-            $.ajax({
-                url: `${API_BASE}/docs/${id}`,
-                method: 'GET',
-                success: function(response) {
-                    updateResponse(response, true, `GET /docs/${id}`);
-                    displayDocuments([response]);
-                },
-                error: function(xhr) {
-                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, `GET /docs/${id}`);
-                },
-                complete: function() {
-                    hideLoading(button);
-                }
+
+            let html = '';
+            scrapedItems.forEach(item => {
+                const previewText = item.content.substring(0, 500) + (item.content.length > 500 ? '...' : '');
+                html += `
+                    <div class="scraped-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">Document ID: ${item.id}</h6>
+                            <span class="badge bg-dark">${item.wordCount} words</span>
+                        </div>
+                        <div class="small text-muted mb-2">Source: ${item.url}</div>
+                        <div class="text-preview">${previewText}</div>
+                    </div>
+                `;
             });
+
+            container.html(html);
+        }
+
+        // Update progress
+        function updateProgress() {
+            const total = urlQueue.length;
+            const completed = urlQueue.filter(item => ['success', 'error'].includes(item.status)).length;
+            
+            if (total === 0) {
+                $('#progressCard').hide();
+                return;
+            }
+
+            $('#progressCard').show();
+            const percentage = (completed / total) * 100;
+            $('#overallProgress').css('width', percentage + '%');
+            $('#progressText').text(completed === total ? 'All URLs processed' : 'Processing...');
+            $('#progressNumbers').text(`${completed}/${total}`);
+        }
+
+        // Load all documents
+        async function loadDocuments() {
+            try {
+                const response = await fetch(`${API_BASE}/docs`);
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                allDocuments = await response.json();
+                displayDocuments(allDocuments);
+                logSearch(`Loaded ${allDocuments.length} documents`);
+            } catch (error) {
+                $('#documentsList').html('<div class="alert alert-danger">Failed to load documents: ' + error.message + '</div>');
+                logSearch(`Error loading documents: ${error.message}`);
+            }
+        }
+
+        // Display documents
+        function displayDocuments(documents) {
+            const container = $('#documentsList');
+            
+            if (!documents || documents.length === 0) {
+                container.html('<div class="text-center text-muted"><p>No documents found</p></div>');
+                return;
+            }
+
+            let html = '';
+            documents.forEach(doc => {
+                const previewText = doc.content ? doc.content.substring(0, 300) + (doc.content.length > 300 ? '...' : '') : 'No content';
+                const wordCount = doc.content ? doc.content.split(/\s+/).length : 0;
+                
+                html += `
+                    <div class="scraped-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">${doc.title || doc.id}</h6>
+                            <div class="text-end">
+                                <span class="badge bg-dark">${wordCount} words</span>
+                                ${doc.tags ? `<span class="badge bg-secondary ms-1">${doc.tags}</span>` : ''}
+                            </div>
+                        </div>
+                        ${doc.author ? `<div class="small text-muted mb-1">Author: ${doc.author}</div>` : ''}
+                        ${doc.source ? `<div class="small text-muted mb-2">Source: <a href="${doc.source}" target="_blank">${doc.source}</a></div>` : ''}
+                        <div class="text-preview">${previewText}</div>
+                    </div>
+                `;
+            });
+
+            container.html(html);
+        }
+
+        // Perform basic search
+        async function performBasicSearch(query, threshold) {
+            try {
+                const response = await fetch(`${API_BASE}/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        threshold: threshold
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const results = await response.json();
+                displaySearchResults(results, false);
+                logSearch(`Basic search: "${query}" (threshold: ${threshold}) - ${results.length} results`);
+                
+                // Add to search history
+                searchHistory.unshift({ query, threshold, type: 'basic', results: results.length, timestamp: new Date() });
+                if (searchHistory.length > 10) searchHistory.pop();
+                
+            } catch (error) {
+                $('#searchResults').html('<div class="alert alert-danger">Search failed: ' + error.message + '</div>');
+                logSearch(`Basic search error: ${error.message}`);
+            }
+        }
+
+        // Perform AI-enhanced search
+        async function performAISearch(query, threshold) {
+            try {
+                const response = await fetch(`${API_BASE}/search/ai`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        threshold: threshold
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const results = await response.json();
+                
+                // Display AI answer
+                $('#aiAnswerContent').html(`
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        ${results.answer}
+                    </div>
+                `);
+                $('#aiAnswerSection').show();
+                
+                // Display search results
+                displaySearchResults(results.nodes, true);
+                logSearch(`AI search: "${query}" (threshold: ${threshold}) - ${results.nodes.length} results`);
+                
+                // Add to search history
+                searchHistory.unshift({ 
+                    query, 
+                    threshold, 
+                    type: 'ai', 
+                    results: results.nodes.length, 
+                    timestamp: new Date(),
+                    answer: results.answer
+                });
+                if (searchHistory.length > 10) searchHistory.pop();
+                
+            } catch (error) {
+                $('#searchResults').html('<div class="alert alert-danger">AI search failed: ' + error.message + '</div>');
+                $('#aiAnswerSection').hide();
+                logSearch(`AI search error: ${error.message}`);
+            }
+        }
+
+        // Display search results
+        function displaySearchResults(results, isAISearch) {
+            const container = $('#searchResults');
+            
+            if (!results || results.length === 0) {
+                container.html('<div class="text-center text-muted"><p>No matching results found</p></div>');
+                $('#searchResultsCount').text('0 results');
+                return;
+            }
+
+            $('#searchResultsCount').text(`${results.length} result${results.length !== 1 ? 's' : ''}`);
+
+            let html = '';
+            results.forEach((result, index) => {
+                const previewText = result.content ? result.content.substring(0, 400) + (result.content.length > 400 ? '...' : '') : 'No content';
+                const wordCount = result.content ? result.content.split(/\s+/).length : 0;
+                const similarity = result.similarity ? (result.similarity * 100).toFixed(1) : 'N/A';
+                
+                html += `
+                    <div class="search-result-item">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="mb-0">${result.title || result.id || `Result ${index + 1}`}</h6>
+                            <div class="text-end">
+                                <span class="similarity-score">${similarity}% match</span>
+                                <span class="badge bg-secondary ms-1">${wordCount} words</span>
+                            </div>
+                        </div>
+                        ${result.author ? `<div class="small text-muted mb-1">Author: ${result.author}</div>` : ''}
+                        ${result.source ? `<div class="small text-muted mb-2">Source: <a href="${result.source}" target="_blank">${result.source}</a></div>` : ''}
+                        ${result.tags ? `<div class="small text-muted mb-2">Tags: ${result.tags}</div>` : ''}
+                        <div class="text-preview">${previewText}</div>
+                    </div>
+                `;
+            });
+
+            container.html(html);
+        }
+
+        // Clear search results
+        function clearSearchResults() {
+            $('#searchResults').html('<div class="text-center text-muted"><p>Search results will appear here</p></div>');
+            $('#aiAnswerSection').hide();
+            $('#searchResultsCount').text('0 results');
+            $('#searchInput').val('');
+            logSearch('Search results cleared');
+        }
+
+        // Event Handlers for Scraper Tab
+        $('#addUrlBtn').on('click', function() {
+            const url = $('#urlInput').val().trim();
+            if (addUrl(url)) {
+                $('#urlInput').val('');
+            }
         });
 
-        // Search Nodes
-        $('#searchBtn').on('click', function() {
-            const query = $('#searchQuery').val();
-            const threshold = $('#searchThreshold').val();
+        $('#urlInput').on('keypress', function(e) {
+            if (e.which === 13) {
+                $('#addUrlBtn').click();
+            }
+        });
+
+        $('#addBulkUrlsBtn').on('click', function() {
+            const urls = $('#bulkUrls').val().split('\n').map(url => url.trim()).filter(url => url);
+            let added = 0;
             
+            urls.forEach(url => {
+                if (addUrl(url)) {
+                    added++;
+                }
+            });
+            
+            if (added > 0) {
+                $('#bulkUrls').val('');
+                $('.collapse').collapse('hide');
+                logActivity(`Added ${added} URLs from bulk input`);
+            }
+        });
+
+        $(document).on('click', '.remove-url', function() {
+            const id = $(this).data('id');
+            urlQueue = urlQueue.filter(item => item.id !== id);
+            renderUrlList();
+            updateScrapeButton();
+            displayScrapedContent();
+            updateProgress();
+            logActivity(`Removed URL with ID: ${id.substring(0, 8)}...`);
+        });
+
+        $(document).on('click', '.scrape-single', async function() {
+            const id = $(this).data('id');
+            const urlItem = urlQueue.find(item => item.id === id);
+            if (urlItem) {
+                await scrapeUrl(urlItem);
+                updateProgress();
+            }
+        });
+
+        $('#scrapeAllBtn').on('click', async function() {
+            const pendingUrls = urlQueue.filter(item => item.status === 'pending');
+            
+            if (pendingUrls.length === 0) {
+                alert('No URLs to scrape');
+                return;
+            }
+
+            $(this).prop('disabled', true);
+            logActivity(`Starting batch scrape of ${pendingUrls.length} URLs`);
+
+            for (const urlItem of pendingUrls) {
+                await scrapeUrl(urlItem);
+                updateProgress();
+                // Add small delay between requests
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            logActivity('Batch scraping completed');
+            $(this).prop('disabled', false);
+        });
+
+        $('#clearResults').on('click', function() {
+            if (confirm('Clear all scraped results?')) {
+                urlQueue = [];
+                renderUrlList();
+                displayScrapedContent();
+                updateScrapeButton();
+                updateProgress();
+                logActivity('Results cleared');
+                
+                // Reset stats
+                stats = {
+                    totalScraped: 0,
+                    totalDocs: 0,
+                    totalWords: 0,
+                    successCount: 0,
+                    totalAttempts: 0
+                };
+                updateStats();
+            }
+        });
+
+        // Event Handlers for Search Tab
+        $('#thresholdSlider').on('input', function() {
+            $('#thresholdValue').text($(this).val());
+        });
+
+        $('#searchInput').on('keypress', function(e) {
+            if (e.which === 13) {
+                $('#basicSearchBtn').click();
+            }
+        });
+
+        $('#basicSearchBtn').on('click', function() {
+            const query = $('#searchInput').val().trim();
             if (!query) {
                 alert('Please enter a search query');
                 return;
             }
             
-            stats.totalSearches++;
-            const button = $(this);
-            showLoading(button);
+            const threshold = parseFloat($('#thresholdSlider').val());
+            $(this).prop('disabled', true);
+            $('#aiAnswerSection').hide();
             
-            const data = {
-                query: query,
-                threshold: parseFloat(threshold)
-            };
-            
-            $.ajax({
-                url: `${API_BASE}/search`,
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                success: function(response) {
-                    updateResponse(response, true, 'POST /search');
-                    
-                    let resultsHtml = '';
-                    if (response && response.length > 0) {
-                        response.forEach((result, index) => {
-                            resultsHtml += `
-                                <div class="card mb-3">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Result ${index + 1}</h6>
-                                        <p class="card-text">${JSON.stringify(result, null, 2)}</p>
-                                    </div>
-                                </div>
-                            `;
-                        });
-                    } else {
-                        resultsHtml = '<div class="text-center text-muted"><p>No results found</p></div>';
-                    }
-                    
-                    $('#searchResults').html(resultsHtml);
-                },
-                error: function(xhr) {
-                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /search');
-                    $('#searchResults').html('<div class="alert alert-danger">Error occurred during search</div>');
-                },
-                complete: function() {
-                    hideLoading(button);
-                }
+            performBasicSearch(query, threshold).finally(() => {
+                $(this).prop('disabled', false);
             });
         });
 
-        // AI Search - Input validation
         $('#aiSearchBtn').on('click', function() {
-            const query = $('#aiSearchQuery').val().trim();
-            const threshold = $('#aiSearchThreshold').val();
-            
+            const query = $('#searchInput').val().trim();
             if (!query) {
-                const alertHtml = `
-                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Please enter a search query
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                `;
-                $('#ai-search .page-header').after(alertHtml);
-                setTimeout(() => $('.alert').alert('close'), 3000);
+                alert('Please enter a search query');
                 return;
             }
             
-            stats.totalQueries++;
-            const button = $(this);
-            showLoading(button);
+            const threshold = parseFloat($('#thresholdSlider').val());
+            $(this).prop('disabled', true);
             
-            const data = {
-                query: query,
-                threshold: parseFloat(threshold)
-            };
-            
-            $.ajax({
-                url: `${API_BASE}/search/ai`,
-                method: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify(data),
-                success: function(response) {
-                    updateResponse(response, true, 'POST /search/ai');
-                    
-                    let resultsHtml = '';
-                    if (response) {
-                        if (typeof response === 'string') {
-                            resultsHtml = `
-                                <div class="card">
-                                    <div class="card-body">
-                                        <h5 class="card-title"><i class="fas fa-robot me-2"></i>AI Response</h5>
-                                        <p class="card-text">${response}</p>
-                                    </div>
-                                </div>
-                            `;
-                        } else {
-                            resultsHtml = `
-                                <div class="card">
-                                    <div class="card-body">
-                                        <h5 class="card-title"><i class="fas fa-robot me-2"></i>AI Response</h5>
-                                        <pre class="card-text">${JSON.stringify(response, null, 2)}</pre>
-                                    </div>
-                                </div>
-                            `;
-                        }
-                    } else {
-                        resultsHtml = '<div class="text-center text-muted"><p>No response from AI</p></div>';
-                    }
-                    
-                    $('#aiSearchResults').html(resultsHtml);
-                },
-                error: function(xhr) {
-                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /search/ai');
-                    $('#aiSearchResults').html('<div class="alert alert-danger">Error occurred during AI search</div>');
-                },
-                complete: function() {
-                    hideLoading(button);
-                }
+            performAISearch(query, threshold).finally(() => {
+                $(this).prop('disabled', false);
             });
         });
 
-        // Clear Logs
-        $('#clearLogs').on('click', function() {
-            $('#responseArea').text('Ready to make API calls...');
+        $('#clearSearchBtn').on('click', function() {
+            clearSearchResults();
         });
 
-        // Initialize dashboard on load
+        // Event Handlers for Documents Tab
+        $('#refreshDocsBtn').on('click', function() {
+            $(this).prop('disabled', true);
+            loadDocuments().finally(() => {
+                $(this).prop('disabled', false);
+            });
+        });
+
+        // Initialize
         $(document).ready(function() {
             updateStats();
+            logActivity('Web Scraper initialized');
+            logSearch('Search system ready');
+            
+            // Load documents when the page loads
+            loadDocuments();
         });
     </script>
 </body>

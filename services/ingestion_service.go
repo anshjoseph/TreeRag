@@ -14,11 +14,13 @@ func getRootNodeID() int {
 func makeGraph(node repository.Node, threshold float32) {
 	log.Printf("Building graph for NodeID=%d, Threshold=%f\n", node.ID, threshold)
 	conn, err := repository.GetSqlConn()
+
 	if err != nil {
 		log.Fatal("Failed to get DB connection:", err)
 	}
 
 	embed, err := libs.CallEmbeddingAPI(node.Content)
+
 	if err != nil {
 		log.Fatal("Failed to get embeddings:", err)
 	}
@@ -56,7 +58,21 @@ func makeGraph(node repository.Node, threshold float32) {
 			score, _ := libs.CosineSimilarity(edge.GetEmbeding(), embed.Data[0].Embedding)
 			if score >= threshold {
 				st.Push(edge.ID)
+				flag = true
 				log.Printf("Pushed child ID=%d to stack, CosineScore=%f\n", edge.ID, score)
+			}
+		}
+		if !flag {
+			edge := repository.Graph{
+				DocID:     node.DocID,
+				NodeID:    node.ID,
+				Embedding: embedByte,
+				Child:     rootID,
+			}
+			if err := conn.Create(&edge).Error; err != nil {
+				log.Println("Failed to create graph edge:", err)
+			} else {
+				log.Printf("Created edge NodeID=%d -> Child=%d\n ", node.ID, rootID)
 			}
 		}
 	}
@@ -169,7 +185,7 @@ func AddDocument(title, author, source, tags, content string) repository.Documen
 	chunks := utils.TextSplitter(content, 1024, 0)
 	for _, chunk := range chunks {
 		node := AddChunk(doc.ID, chunk)
-		makeGraph(node, 0.34)
+		makeGraph(node, 0.45)
 	}
 
 	log.Printf("Document processing complete: ID=%d, Chunks=%d\n", doc.ID, len(chunks))

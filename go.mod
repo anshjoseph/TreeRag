@@ -14,5 +14,6 @@ require (
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
 	github.com/mattn/go-sqlite3 v1.14.32 // indirect
+	github.com/yalue/onnxruntime_go v1.21.0 // indirect
 	golang.org/x/text v0.29.0 // indirect
 )
