@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document API Control Interface</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #000000;
+            --secondary-black: #1a1a1a;
+            --light-gray: #f8f9fa;
+            --dark-gray: #343a40;
+            --border-gray: #dee2e6;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--light-gray) 0%, #ffffff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: var(--primary-black);
+            color: white;
+            border-bottom: none;
+            font-weight: 600;
+            padding: 12px 20px;
+        }
+
+        .btn-dark {
+            background: var(--primary-black);
+            border: 1px solid var(--primary-black);
+            transition: all 0.3s ease;
+        }
+
+        .btn-dark:hover {
+            background: var(--secondary-black);
+            border-color: var(--secondary-black);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-dark {
+            border-color: var(--primary-black);
+            color: var(--primary-black);
+        }
+
+        .btn-outline-dark:hover {
+            background: var(--primary-black);
+            border-color: var(--primary-black);
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-gray);
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-black);
+            box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.1);
+        }
+
+        .response-area {
+            background: #f8f9fa;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .navbar {
+            background: var(--primary-black) !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .status-success { background-color: #198754; }
+        .status-error { background-color: #dc3545; }
+        .status-loading { 
+            background-color: #ffc107;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .input-group-text {
+            background: var(--primary-black);
+            color: white;
+            border-color: var(--primary-black);
+        }
+
+        /* Navigation Styles */
+        .nav-pills .nav-link {
+            color: var(--primary-black);
+            border-radius: 25px;
+            margin: 0 5px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-pills .nav-link:hover {
+            background-color: var(--light-gray);
+            transform: translateY(-2px);
+        }
+
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-black);
+            color: white;
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px 0;
+            border-bottom: 2px solid var(--border-gray);
+        }
+
+        .page-header h1 {
+            color: var(--primary-black);
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: var(--dark-gray);
+            margin-bottom: 0;
+        }
+
+        /* Dashboard Styles */
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary-black) 0%, var(--secondary-black) 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .stats-card .stat-label {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Document List Styles */
+        .document-item {
+            border-left: 4px solid var(--primary-black);
+            transition: all 0.3s ease;
+        }
+
+        .document-item:hover {
+            border-left-width: 8px;
+            transform: translateX(5px);
+        }
+
+        .document-meta {
+            font-size: 0.9rem;
+            color: var(--dark-gray);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark navbar-expand-lg">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-server me-2"></i>
+                Document API Controller
+            </span>
+            <div class="d-flex align-items-center">
+                <span id="connectionStatus" class="text-white-50 small me-3">
+                    <span class="status-indicator status-success"></span>
+                    Connected to localhost:8080
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Navigation Pills -->
+    <div class="container-fluid mt-3">
+        <div class="d-flex justify-content-center">
+            <ul class="nav nav-pills" id="mainNavigation">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-page="dashboard">
+                        <i class="fas fa-chart-line me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="documents">
+                        <i class="fas fa-file-alt me-2"></i>Documents
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="create">
+                        <i class="fas fa-plus-circle me-2"></i>Create
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="search">
+                        <i class="fas fa-search me-2"></i>Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="ai-search">
+                        <i class="fas fa-robot me-2"></i>AI Search
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-page="logs">
+                        <i class="fas fa-terminal me-2"></i>Logs
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-line me-3"></i>Dashboard</h1>
+                <p>Overview of your document management system</p>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stat-number" id="totalDocs">-</div>
+                        <div class="stat-label">Total Documents</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stat-number" id="totalSearches">0</div>
+                        <div class="stat-label">Searches Made</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stat-number" id="totalQueries">0</div>
+                        <div class="stat-label">AI Queries</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stat-number" id="apiCalls">0</div>
+                        <div class="stat-label">API Calls</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-clock me-2"></i>Recent Activity
+                        </div>
+                        <div class="card-body">
+                            <div id="recentActivity">
+                                <p class="text-muted">No recent activity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle me-2"></i>Quick Actions
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-dark" onclick="showPage('create')">
+                                    <i class="fas fa-plus me-2"></i>Create New Document
+                                </button>
+                                <button class="btn btn-outline-dark" onclick="showPage('documents')">
+                                    <i class="fas fa-list me-2"></i>View All Documents
+                                </button>
+                                <button class="btn btn-outline-dark" onclick="showPage('search')">
+                                    <i class="fas fa-search me-2"></i>Search Documents
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Page -->
+        <div id="documents" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-file-alt me-3"></i>Documents</h1>
+                <p>Manage your document collection</p>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <button id="refreshDocsBtn" class="btn btn-dark">
+                        <i class="fas fa-sync me-2"></i>Refresh Documents
+                    </button>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text">Get by ID</span>
+                        <input type="number" class="form-control" id="getDocId" placeholder="ID">
+                        <button id="getByIdBtn" class="btn btn-dark">
+                            <i class="fas fa-search me-1"></i>Get
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list me-2"></i>Document List
+                </div>
+                <div class="card-body">
+                    <div id="documentsList">
+                        <div class="text-center text-muted">
+                            <p>Click "Refresh Documents" to load documents</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Page -->
+        <div id="create" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-plus-circle me-3"></i>Create Document</h1>
+                <p>Add a new document to your collection</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-edit me-2"></i>Document Details
+                </div>
+                <div class="card-body">
+                    <form id="createDocForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Title *</label>
+                                <input type="text" class="form-control" id="createTitle" placeholder="Document title" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Author</label>
+                                <input type="text" class="form-control" id="createAuthor" placeholder="Author name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Source</label>
+                                <input type="text" class="form-control" id="createSource" placeholder="e.g., Book, Article">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Tags</label>
+                                <input type="text" class="form-control" id="createTags" placeholder="AI,ML,DeepLearning">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Content *</label>
+                                <textarea class="form-control" id="createContent" rows="6" placeholder="Document content..." required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-dark btn-lg">
+                                    <i class="fas fa-save me-2"></i>Create Document
+                                </button>
+                                <button type="reset" class="btn btn-outline-dark btn-lg ms-2">
+                                    <i class="fas fa-undo me-2"></i>Reset
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Page -->
+        <div id="search" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-search me-3"></i>Search Documents</h1>
+                <p>Search through document nodes and content</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-search-plus me-2"></i>Node Search
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Search Query</label>
+                            <input type="text" class="form-control form-control-lg" id="searchQuery" placeholder="What is Deep Learning?">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Similarity Threshold</label>
+                            <input type="number" class="form-control form-control-lg" id="searchThreshold" value="0.35" step="0.01" min="0" max="1">
+                        </div>
+                        <div class="col-12">
+                            <button id="searchBtn" class="btn btn-dark btn-lg">
+                                <i class="fas fa-search me-2"></i>Search Nodes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <i class="fas fa-list me-2"></i>Search Results
+                </div>
+                <div class="card-body">
+                    <div id="searchResults">
+                        <div class="text-center text-muted">
+                            <p>Enter a search query above to see results</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Search Page -->
+        <div id="ai-search" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-robot me-3"></i>AI-Powered Search</h1>
+                <p>Get AI-generated answers from your documents</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-magic me-2"></i>AI Search & Answer
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Ask a Question</label>
+                            <input type="text" class="form-control form-control-lg" id="aiSearchQuery" placeholder="What is Deep Learning?">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Similarity Threshold</label>
+                            <input type="number" class="form-control form-control-lg" id="aiSearchThreshold" value="0.35" step="0.01" min="0" max="1">
+                        </div>
+                        <div class="col-12">
+                            <button id="aiSearchBtn" class="btn btn-dark btn-lg">
+                                <i class="fas fa-magic me-2"></i>Ask AI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <i class="fas fa-comment-dots me-2"></i>AI Response
+                </div>
+                <div class="card-body">
+                    <div id="aiSearchResults">
+                        <div class="text-center text-muted">
+                            <p>Ask a question above to get an AI-generated answer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Page -->
+        <div id="logs" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-terminal me-3"></i>API Logs</h1>
+                <p>View all API calls and responses</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-list me-2"></i>Request/Response Log</span>
+                    <button id="clearLogs" class="btn btn-sm btn-outline-light">
+                        <i class="fas fa-trash me-1"></i>Clear Logs
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div id="responseArea" class="response-area">Ready to make API calls...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8080/api/v1';
+        let stats = {
+            totalSearches: 0,
+            totalQueries: 0,
+            apiCalls: 0
+        };
+
+        // Page Navigation
+        function showPage(pageId) {
+            $('.page').removeClass('active');
+            $(`#${pageId}`).addClass('active');
+            
+            $('.nav-link').removeClass('active');
+            $(`.nav-link[data-page="${pageId}"]`).addClass('active');
+        }
+
+        // Navigation click handler
+        $('#mainNavigation').on('click', '.nav-link', function(e) {
+            e.preventDefault();
+            const pageId = $(this).data('page');
+            showPage(pageId);
+        });
+
+        function updateResponse(data, success = true, endpoint = '') {
+            stats.apiCalls++;
+            updateStats();
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const status = success ? 'SUCCESS' : 'ERROR';
+            const statusClass = success ? 'text-success' : 'text-danger';
+            
+            let formattedData;
+            if (typeof data === 'object') {
+                formattedData = JSON.stringify(data, null, 2);
+            } else {
+                formattedData = data;
+            }
+            
+            const response = `[${timestamp}] ${endpoint} - ${status}\n${formattedData}\n${'='.repeat(80)}\n`;
+            $('#responseArea').prepend(response);
+            
+            // Add to recent activity
+            addRecentActivity(`${endpoint} - ${status}`, timestamp);
+        }
+
+        function addRecentActivity(action, timestamp) {
+            const activityHtml = `
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                    <span>${action}</span>
+                    <small class="text-muted">${timestamp}</small>
+                </div>
+            `;
+            
+            const container = $('#recentActivity');
+            if (container.find('p.text-muted').length) {
+                container.empty();
+            }
+            
+            container.prepend(activityHtml);
+            
+            // Keep only last 5 activities
+            const activities = container.children();
+            if (activities.length > 5) {
+                activities.slice(5).remove();
+            }
+        }
+
+        function updateStats() {
+            $('#totalSearches').text(stats.totalSearches);
+            $('#totalQueries').text(stats.totalQueries);
+            $('#apiCalls').text(stats.apiCalls);
+        }
+
+        function showLoading(button) {
+            const originalText = button.html();
+            button.data('original-text', originalText);
+            button.html('<i class="fas fa-spinner fa-spin me-2"></i>Loading...');
+            button.prop('disabled', true);
+        }
+
+        function hideLoading(button) {
+            const originalText = button.data('original-text');
+            button.html(originalText);
+            button.prop('disabled', false);
+        }
+
+        function displayDocuments(docs) {
+            const container = $('#documentsList');
+            
+            if (!docs || docs.length === 0) {
+                container.html('<div class="text-center text-muted"><p>No documents found</p></div>');
+                return;
+            }
+            
+            let html = '';
+            docs.forEach(doc => {
+                const docId = doc.id || doc.name; // Use id if available, otherwise use name
+                html += `
+                    <div class="card document-item mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h5 class="card-title">${doc.title || 'Untitled'} <small class="text-muted">(ID: ${docId})</small></h5>
+                                    <div class="document-meta mb-2">
+                                        <span class="me-3"><i class="fas fa-user me-1"></i>${doc.author || 'Unknown'}</span>
+                                        <span class="me-3"><i class="fas fa-book me-1"></i>${doc.source || 'Unknown'}</span>
+                                        <span><i class="fas fa-tags me-1"></i>${doc.tags || 'No tags'}</span>
+                                    </div>
+                                    <p class="card-text">${(doc.content || '').substring(0, 200)}${doc.content && doc.content.length > 200 ? '...' : ''}</p>
+                                </div>
+                                <div class="text-end">
+                                    <button class="btn btn-outline-danger btn-sm delete-doc" data-id="${docId}">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.html(html);
+            $('#totalDocs').text(docs.length);
+        }
+
+        // Document deletion handler
+        $(document).on('click', '.delete-doc', function() {
+            const id = $(this).data('id');
+            if (confirm(`Are you sure you want to delete document ${id}?`)) {
+                $.ajax({
+                    url: `${API_BASE}/docs/${id}`,
+                    method: 'DELETE',
+                    success: function(response) {
+                        updateResponse(response || `Document ${id} deleted successfully`, true, `DELETE /docs/${id}`);
+                        $('#refreshDocsBtn').click(); // Refresh the list
+                    },
+                    error: function(xhr) {
+                        updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, `DELETE /docs/${id}`);
+                    }
+                });
+            }
+        });
+
+        // Create Document
+        $('#createDocForm').on('submit', function(e) {
+            e.preventDefault();
+            const button = $(this).find('button[type="submit"]');
+            showLoading(button);
+            
+            const data = {
+                title: $('#createTitle').val(),
+                author: $('#createAuthor').val(),
+                source: $('#createSource').val(),
+                tags: $('#createTags').val(),
+                content: $('#createContent').val()
+            };
+            
+            $.ajax({
+                url: `${API_BASE}/docs`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    updateResponse(response, true, 'POST /docs');
+                    $('#createDocForm')[0].reset();
+                    alert('Document created successfully!');
+                },
+                error: function(xhr) {
+                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /docs');
+                },
+                complete: function() {
+                    hideLoading(button);
+                }
+            });
+        });
+
+        // Get All Documents
+        $('#refreshDocsBtn').on('click', function() {
+            const button = $(this);
+            showLoading(button);
+            
+            $.ajax({
+                url: `${API_BASE}/docs`,
+                method: 'GET',
+                success: function(response) {
+                    updateResponse(response, true, 'GET /docs');
+                    displayDocuments(response);
+                },
+                error: function(xhr) {
+                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'GET /docs');
+                },
+                complete: function() {
+                    hideLoading(button);
+                }
+            });
+        });
+
+        // Get Document by ID
+        $('#getByIdBtn').on('click', function() {
+            const id = $('#getDocId').val();
+            if (!id) {
+                alert('Please enter a document ID');
+                return;
+            }
+            
+            const button = $(this);
+            showLoading(button);
+            
+            $.ajax({
+                url: `${API_BASE}/docs/${id}`,
+                method: 'GET',
+                success: function(response) {
+                    updateResponse(response, true, `GET /docs/${id}`);
+                    displayDocuments([response]);
+                },
+                error: function(xhr) {
+                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, `GET /docs/${id}`);
+                },
+                complete: function() {
+                    hideLoading(button);
+                }
+            });
+        });
+
+        // Search Nodes
+        $('#searchBtn').on('click', function() {
+            const query = $('#searchQuery').val();
+            const threshold = $('#searchThreshold').val();
+            
+            if (!query) {
+                alert('Please enter a search query');
+                return;
+            }
+            
+            stats.totalSearches++;
+            const button = $(this);
+            showLoading(button);
+            
+            const data = {
+                query: query,
+                threshold: parseFloat(threshold)
+            };
+            
+            $.ajax({
+                url: `${API_BASE}/search`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    updateResponse(response, true, 'POST /search');
+                    
+                    let resultsHtml = '';
+                    if (response && response.length > 0) {
+                        response.forEach((result, index) => {
+                            resultsHtml += `
+                                <div class="card mb-3">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Result ${index + 1}</h6>
+                                        <p class="card-text">${JSON.stringify(result, null, 2)}</p>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        resultsHtml = '<div class="text-center text-muted"><p>No results found</p></div>';
+                    }
+                    
+                    $('#searchResults').html(resultsHtml);
+                },
+                error: function(xhr) {
+                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /search');
+                    $('#searchResults').html('<div class="alert alert-danger">Error occurred during search</div>');
+                },
+                complete: function() {
+                    hideLoading(button);
+                }
+            });
+        });
+
+        // AI Search - Input validation
+        $('#aiSearchBtn').on('click', function() {
+            const query = $('#aiSearchQuery').val().trim();
+            const threshold = $('#aiSearchThreshold').val();
+            
+            if (!query) {
+                const alertHtml = `
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Please enter a search query
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+                $('#ai-search .page-header').after(alertHtml);
+                setTimeout(() => $('.alert').alert('close'), 3000);
+                return;
+            }
+            
+            stats.totalQueries++;
+            const button = $(this);
+            showLoading(button);
+            
+            const data = {
+                query: query,
+                threshold: parseFloat(threshold)
+            };
+            
+            $.ajax({
+                url: `${API_BASE}/search/ai`,
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    updateResponse(response, true, 'POST /search/ai');
+                    
+                    let resultsHtml = '';
+                    if (response) {
+                        if (typeof response === 'string') {
+                            resultsHtml = `
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-robot me-2"></i>AI Response</h5>
+                                        <p class="card-text">${response}</p>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            resultsHtml = `
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><i class="fas fa-robot me-2"></i>AI Response</h5>
+                                        <pre class="card-text">${JSON.stringify(response, null, 2)}</pre>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        resultsHtml = '<div class="text-center text-muted"><p>No response from AI</p></div>';
+                    }
+                    
+                    $('#aiSearchResults').html(resultsHtml);
+                },
+                error: function(xhr) {
+                    updateResponse(`Error: ${xhr.responseText || xhr.statusText}`, false, 'POST /search/ai');
+                    $('#aiSearchResults').html('<div class="alert alert-danger">Error occurred during AI search</div>');
+                },
+                complete: function() {
+                    hideLoading(button);
+                }
+            });
+        });
+
+        // Clear Logs
+        $('#clearLogs').on('click', function() {
+            $('#responseArea').text('Ready to make API calls...');
+        });
+
+        // Initialize dashboard on load
+        $(document).ready(function() {
+            updateStats();
+        });
+    </script>
+</body>
+</html>
